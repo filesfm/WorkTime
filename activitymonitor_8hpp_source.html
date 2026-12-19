@@ -102,7 +102,7 @@ $(function(){initNavTree('activitymonitor_8hpp_source.html','',''); });
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">class </span>QSocketNotifier;</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">class </span>QTimer;</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#if defined(Q_OS_LINUX) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">struct </span>udev;</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">struct </span>udev_monitor;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">class </span>QDBusInterface;</div>
@@ -135,7 +135,7 @@ $(function(){initNavTree('activitymonitor_8hpp_source.html','',''); });
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="keyword">private</span>:</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#if defined(Q_OS_LINUX) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="comment">// GNOME/Mutter session: no /dev/input access needed, so no &quot;input&quot; group</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="comment">// membership is required. Preferred whenever available.</span></div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keywordtype">bool</span> startGnomeIdleMonitor();</div>
@@ -184,7 +184,7 @@ $(function(){initNavTree('activitymonitor_8hpp_source.html','',''); });
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordtype">bool</span> m_running = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="preprocessor">#if defined(Q_OS_LINUX) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="preprocessor">#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) &amp;&amp; !defined(Q_OS_ANDROID)</span></div>
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="preprocessor">#    if defined(BUILD_TESTING)</span></div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="keyword">protected</span> slots:</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="preprocessor">#    else</span></div>
@@ -197,8 +197,8 @@ $(function(){initNavTree('activitymonitor_8hpp_source.html','',''); });
 </div>
 <div class="ttc" id="aclassActivityMonitor_html"><div class="ttname"><a href="classActivityMonitor.html">ActivityMonitor</a></div><div class="ttdoc">Emits activityDetected() on any global keyboard or mouse input, even while no Worktime window has foc...</div><div class="ttdef"><b>Definition</b> activitymonitor.hpp:29</div></div>
 <div class="ttc" id="aclassActivityMonitor_html_a227fb4328dd3d745a523fa795425b551"><div class="ttname"><a href="classActivityMonitor.html#a227fb4328dd3d745a523fa795425b551">ActivityMonitor::start</a></div><div class="ttdeci">void start()</div><div class="ttdoc">Installs the platform-specific global input hook. No-op if already running.</div></div>
-<div class="ttc" id="aclassActivityMonitor_html_a38f1ec5e16e36eae62bec532e8be9cf5"><div class="ttname"><a href="classActivityMonitor.html#a38f1ec5e16e36eae62bec532e8be9cf5">ActivityMonitor::~ActivityMonitor</a></div><div class="ttdeci">~ActivityMonitor() override</div><div class="ttdoc">Calls stop() to release the platform hook, if still installed.</div><div class="ttdef"><b>Definition</b> activitymonitor.cpp:33</div></div>
-<div class="ttc" id="aclassActivityMonitor_html_a491e2b148b6da0b57286e0b14e19d4b8"><div class="ttname"><a href="classActivityMonitor.html#a491e2b148b6da0b57286e0b14e19d4b8">ActivityMonitor::ActivityMonitor</a></div><div class="ttdeci">ActivityMonitor(QObject *parent=nullptr)</div><div class="ttdoc">Constructs the monitor without installing any hook yet (see start()).</div><div class="ttdef"><b>Definition</b> activitymonitor.cpp:29</div></div>
+<div class="ttc" id="aclassActivityMonitor_html_a38f1ec5e16e36eae62bec532e8be9cf5"><div class="ttname"><a href="classActivityMonitor.html#a38f1ec5e16e36eae62bec532e8be9cf5">ActivityMonitor::~ActivityMonitor</a></div><div class="ttdeci">~ActivityMonitor() override</div><div class="ttdoc">Calls stop() to release the platform hook, if still installed.</div><div class="ttdef"><b>Definition</b> activitymonitor.cpp:41</div></div>
+<div class="ttc" id="aclassActivityMonitor_html_a491e2b148b6da0b57286e0b14e19d4b8"><div class="ttname"><a href="classActivityMonitor.html#a491e2b148b6da0b57286e0b14e19d4b8">ActivityMonitor::ActivityMonitor</a></div><div class="ttdeci">ActivityMonitor(QObject *parent=nullptr)</div><div class="ttdoc">Constructs the monitor without installing any hook yet (see start()).</div><div class="ttdef"><b>Definition</b> activitymonitor.cpp:37</div></div>
 <div class="ttc" id="aclassActivityMonitor_html_a569aa938c299808739fc7ec4eb172c70"><div class="ttname"><a href="classActivityMonitor.html#a569aa938c299808739fc7ec4eb172c70">ActivityMonitor::stop</a></div><div class="ttdeci">void stop()</div><div class="ttdoc">Removes the platform-specific global input hook. No-op if not running.</div></div>
 <div class="ttc" id="aclassActivityMonitor_html_adc09b8ff64f8e5c8fef997b9ad8ece1f"><div class="ttname"><a href="classActivityMonitor.html#adc09b8ff64f8e5c8fef997b9ad8ece1f">ActivityMonitor::activityDetected</a></div><div class="ttdeci">void activityDetected()</div><div class="ttdoc">Emitted on any global key press/release or mouse click/move/scroll.</div></div>
 </div><!-- fragment --></div><!-- contents -->
