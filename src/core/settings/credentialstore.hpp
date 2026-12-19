@@ -3,7 +3,7 @@
 #include <QLoggingCategory>
 #include <QString>
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 #    include <QDBusObjectPath>
 
 class QDBusInterface;
@@ -62,7 +62,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     //! \brief Interface to the Secret Service object at s_secretServicePath, on s_secretServiceName.
     static QDBusInterface serviceInterface();
     //! \brief Blocks until the prompt at promptPath completes; a no-op for the well-known "/" (no prompt needed).

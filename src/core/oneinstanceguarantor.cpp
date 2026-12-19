@@ -11,7 +11,7 @@ Q_LOGGING_CATEGORY(worktimeOneInstanceGuarantor, "worktime.one.instance.guaranto
 QString OneInstanceGuarantor::lockFilePath()
 {
     QString runtimeDir;
-#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD) || defined(Q_OS_MACOS)
     runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
 #elif defined(Q_OS_WINDOWS)
     runtimeDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);

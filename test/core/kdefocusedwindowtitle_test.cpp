@@ -3,7 +3,7 @@
 
 #include "core/kdefocusedwindowtitle.hpp"
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 #    include <QDBusConnection>
 #    include <QDBusConnectionInterface>
 #    include <QDBusMessage>
@@ -75,7 +75,7 @@ TEST(KDEFocusedWindowTitleTest, SetActiveWindowTitleDoesNotTrimWhitespace)
     EXPECT_EQ(KDEFocusedWindowTitle::instance()->activeWindowTitle(), QStringLiteral("  padded title  "));
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 namespace {
 
@@ -247,4 +247,4 @@ TEST_F(KDEFocusedWindowTitleStartStopTest, StartDoesNotMarkStartedWhenScriptLoad
     EXPECT_EQ(m_scripting.callCountFor(QStringLiteral("loadScript")), 2);
 }
 
-#endif // defined(Q_OS_LINUX)
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)

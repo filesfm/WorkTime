@@ -17,7 +17,7 @@
 #include "qml/controller/popupplacement.hpp"
 #include "qml/controller/screengeometry.hpp"
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 #    include "core/kdefocusedwindowtitle.hpp"
 #endif
 
@@ -60,7 +60,7 @@ int main(int argc, char *argv[])
     }
 #endif
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     if (qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("gnome", Qt::CaseInsensitive)) {
         if (Utilities::isGNOMEFocusedWindowDBusInstalled()) {
             if (!Utilities::isGNOMEFocusedWindowDBusEnabled()) {
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
         Utilities::autostart(autostartWanted);
 #endif
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     if (qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("kde", Qt::CaseInsensitive)) {
         KDEFocusedWindowTitle::instance()->start();
         QObject::connect(&app, &QCoreApplication::aboutToQuit, [] { KDEFocusedWindowTitle::instance()->stop(); });

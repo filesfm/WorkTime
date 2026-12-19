@@ -79,7 +79,7 @@ void MainController::setUserStatus(UserStatus status)
 MainController::MainController(QObject *parent)
     : QObject(parent)
 {
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     // Qt.labs.platform's Linux (DBus StatusNotifierItem) tray backend can't
     // load icons straight out of the Qt resource system, so they're copied
     // to real files on disk once at startup. Other platforms load the qrc

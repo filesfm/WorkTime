@@ -4,7 +4,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 #    include <QDBusArgument>
 #    include <QDBusConnection>
 #    include <QDBusInterface>
@@ -32,7 +32,7 @@ constexpr auto kApplicationId = "io.github.filesfm.worktime";
 
 Q_GLOBAL_STATIC(QMutex, credentialStoreMutex)
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 
 namespace {
 

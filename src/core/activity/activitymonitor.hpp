@@ -9,7 +9,7 @@
 class QSocketNotifier;
 class QTimer;
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 struct udev;
 struct udev_monitor;
 class QDBusInterface;
@@ -59,7 +59,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     // GNOME/Mutter session: no /dev/input access needed, so no "input" group
     // membership is required. Preferred whenever available.
     bool startGnomeIdleMonitor();
@@ -109,7 +109,7 @@ private:
 
     bool m_running = false;
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 #    if defined(BUILD_TESTING)
 protected slots:
 #    else

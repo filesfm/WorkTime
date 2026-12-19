@@ -13,7 +13,7 @@
 
 #include "core/utilities.hpp"
 
-#if !defined(BUILD_WITHOUT_AUTOSTART) && defined(Q_OS_LINUX)
+#if !defined(BUILD_WITHOUT_AUTOSTART) && (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD))
 #    include <QDBusArgument>
 #    include <QDBusConnection>
 #    include <QDBusMessage>
@@ -22,7 +22,7 @@
 #    include <QVariantMap>
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 #    include <QDBusConnection>
 #    include <QDBusError>
 #    include <QDBusMessage>
@@ -143,7 +143,7 @@ TEST(UtilitiesTest, TruncateUtf8SafeEmptyValueIsUnchanged)
     EXPECT_EQ(Utilities::truncateUtf8Safe(QString(), 255), QString());
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 TEST(UtilitiesTest, FocusedWindowTitleReturnsEmptyOnUnknownDesktop)
 {
@@ -323,9 +323,9 @@ TEST_F(UtilitiesFocusedWindowCinnamonTest, ReturnsEmptyWhenCallFails)
     EXPECT_EQ(Utilities::focusedWindowTitle(), QString());
 }
 
-#endif // defined(Q_OS_LINUX)
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
-#if !defined(BUILD_WITHOUT_AUTOSTART) && defined(Q_OS_LINUX)
+#if !defined(BUILD_WITHOUT_AUTOSTART) && (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD))
 
 namespace {
 
@@ -498,9 +498,9 @@ TEST_F(UtilitiesAutostartStateTest, OtherApplicationsDesktopEntryIsIgnored)
     EXPECT_FALSE(Utilities::isAutostartEnabled());
 }
 
-#endif // !defined(BUILD_WITHOUT_AUTOSTART) && defined(Q_OS_LINUX)
+#endif // !defined(BUILD_WITHOUT_AUTOSTART) && (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD))
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 namespace {
 
@@ -800,7 +800,7 @@ TEST_F(UtilitiesClockSyncLinuxTest, UnexpectedReplyTypeFailsOpenAsEnabled)
     EXPECT_TRUE(Utilities::isClockSyncEnabled());
 }
 
-#endif // defined(Q_OS_LINUX)
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 #if !defined(BUILD_WITHOUT_AUTOSTART) && defined(Q_OS_WINDOWS)
 

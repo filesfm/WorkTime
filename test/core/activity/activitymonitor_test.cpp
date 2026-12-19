@@ -2,7 +2,7 @@
 
 #include "core/activity/activitymonitor.hpp"
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 #    include <QByteArray>
 #    include <QDBusConnection>
 #    include <QDBusConnectionInterface>
@@ -17,9 +17,14 @@
 #    include <QTest>
 
 #    include <fcntl.h>
-#    include <linux/input.h>
 #    include <sys/stat.h>
 #    include <unistd.h>
+
+#    if defined(Q_OS_LINUX)
+#        include <linux/input.h>
+#    elif defined(Q_OS_FREEBSD)
+#        include <dev/evdev/input.h>
+#    endif
 #endif
 
 namespace {
@@ -29,7 +34,7 @@ class TestableActivityMonitor : public ActivityMonitor
 public:
     bool isRunning() const { return m_running; }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
     using ActivityMonitor::addInputDevice;
     using ActivityMonitor::readInputDevice;
     using ActivityMonitor::removeInputDevice;
@@ -111,7 +116,7 @@ TEST(ActivityMonitorTest, DestructionWhileRunningDoesNotCrash)
     SUCCEED();
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 namespace {
 
@@ -466,4 +471,4 @@ TEST_F(ActivityMonitorReadInputDeviceTest, NoDataAvailableDoesNotEmitActivityDet
     EXPECT_EQ(spy.count(), 0);
 }
 
-#endif // defined(Q_OS_LINUX)
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)

@@ -2,12 +2,20 @@
 
 #include <QSocketNotifier>
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 #    include <cerrno>
 #    include <cstring>
 #    include <fcntl.h>
-#    include <linux/input.h>
 #    include <unistd.h>
+
+#    if defined(Q_OS_LINUX)
+#        include <linux/input.h>
+#    elif defined(Q_OS_FREEBSD)
+// FreeBSD's evdev compatibility layer (dev/evdev, part of the base system
+// since 11.x) mirrors the Linux uapi: same struct input_event layout and
+// EV_KEY/EV_REL/EV_ABS constants, so the code below is shared as-is.
+#        include <dev/evdev/input.h>
+#    endif
 
 #    include <QDBusConnection>
 #    include <QDBusInterface>
@@ -35,7 +43,7 @@ ActivityMonitor::~ActivityMonitor()
     stop();
 }
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
 
 namespace {
 bool isKeyboardOrMouse(udev_device *device)

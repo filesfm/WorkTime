@@ -91,6 +91,36 @@ jobs:
           path: build/${{ matrix.build_type }}/bin
           if-no-files-found: error
 
+  freebsd:
+    name: FreeBSD / ${{ matrix.build_type }}
+    needs: sanitize
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # GitHub Actions has no native FreeBSD runner; this boots a real FreeBSD
+      # VM under QEMU on the ubuntu-latest host and runs prepare/run inside it.
+      - name: Build and test in a FreeBSD VM
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: '14.2'
+          usesh: true
+          prepare: |
+            pkg install -y cmake ninja pkgconf dbus qt6 kf6-kidletime libudev-devd
+          run: |
+            set -e
+            service dbus onestart
+            export QT_QPA_PLATFORM=offscreen
+            cmake -S . -B build/${{ matrix.build_type }} -G Ninja \
+              -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DBUILD_TESTING=ON
+            cmake --build build/${{ matrix.build_type }}
+            dbus-run-session -- ctest --test-dir build/${{ matrix.build_type }} --output-on-failure
+
   sanitize:
     name: Sanitizers
     needs: lint

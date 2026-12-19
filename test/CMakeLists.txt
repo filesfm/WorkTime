@@ -70,7 +70,7 @@ if(BUILD_WITHOUT_KF6IDLETIME)
     target_compile_definitions(worktime_tests PRIVATE BUILD_WITHOUT_KF6IDLETIME)
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
     find_package(X11 REQUIRED)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
@@ -102,7 +102,7 @@ target_link_libraries(worktime_tests
         Qt6::Sql
 )
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
     target_link_libraries(worktime_tests
         PRIVATE
             X11::X11

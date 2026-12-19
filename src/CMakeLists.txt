@@ -89,9 +89,12 @@ if(NOT ANDROID)
     )
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
     find_package(X11 REQUIRED)
     find_package(PkgConfig REQUIRED)
+    # On FreeBSD, libudev is provided by the devel/libudev-devd port (a
+    # libudev-compatible shim over devd), which installs the same libudev
+    # pkg-config name.
     pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
     if(NOT BUILD_WITHOUT_KF6IDLETIME)
         find_package(KF6IdleTime REQUIRED)
@@ -205,7 +208,7 @@ if(NOT ANDROID)
     target_link_libraries(worktime PRIVATE Qt6::DBus)
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
     target_link_libraries(worktime
         PRIVATE
             X11::X11

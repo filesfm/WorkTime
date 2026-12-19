@@ -9,7 +9,7 @@
 
 #include "core/settings/settings.hpp"
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 #    include <QDBusArgument>
 #    include <QDBusConnection>
 #    include <QDBusError>
@@ -368,7 +368,7 @@ TEST(SettingsTest, SanitizeLogsResetToDefaultForMissingKey)
     qInstallMessageHandler(previous);
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
 
 namespace {
 
@@ -545,4 +545,4 @@ TEST_F(SettingsPasswordMigrationTest, ExistingCachedPasswordDropsLegacyEntryWith
     EXPECT_FALSE(raw.contains("password"));
 }
 
-#endif // defined(Q_OS_LINUX)
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
