@@ -64,6 +64,7 @@ void MainController::setUserStatus(UserStatus status)
     if (m_userStatus.exchange(status) == status)
         return;
 
+    qCInfo(worktimeMainController) << "user is now" << (status == UserStatus::ACTIVE ? "active" : "inactive");
     emit userStatusChanged();
 
     if (!startButtonPushed())
@@ -78,7 +79,7 @@ void MainController::setUserStatus(UserStatus status)
 MainController::MainController(QObject *parent)
     : QObject(parent)
 {
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // Qt.labs.platform's Linux (DBus StatusNotifierItem) tray backend can't
     // load icons straight out of the Qt resource system, so they're copied
     // to real files on disk once at startup. Other platforms load the qrc
@@ -104,6 +105,12 @@ MainController::MainController(QObject *parent)
 #if !defined(BUILD_WITHOUT_AUTOSTART)
     connect(Settings::instance(), &Settings::autoStartupChanged, this, &MainController::autoStartupChanged);
     connect(Settings::instance(), &Settings::autoStartupChanged, this, &MainController::startButtonChanged);
+#endif
+
+#if defined(Q_OS_ANDROID)
+    // While tracking is on, a foreground service keeps the process alive so
+    // samples keep going out while the user works in other apps.
+    Utilities::setKeepAlive(startButtonPushed());
 #endif
 
     if (startButtonPushed() && m_userStatus == UserStatus::ACTIVE) {
@@ -212,6 +219,9 @@ void MainController::setRunning(bool running)
     if (startButtonPushed() == running)
         return;
     setStartButtonPushed(running);
+#if defined(Q_OS_ANDROID)
+    Utilities::setKeepAlive(running);
+#endif
     if (running && m_userStatus == UserStatus::ACTIVE)
         m_sendingService.start();
     else

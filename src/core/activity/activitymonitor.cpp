@@ -2,7 +2,7 @@
 
 #include <QSocketNotifier>
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include <cerrno>
 #    include <cstring>
 #    include <fcntl.h>
@@ -35,7 +35,7 @@ ActivityMonitor::~ActivityMonitor()
     stop();
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 namespace {
 bool isKeyboardOrMouse(udev_device *device)
@@ -394,5 +394,9 @@ void ActivityMonitor::stop()
 #elif defined(Q_OS_MACOS)
 
 // Implemented in activitymonitor_mac.mm
+
+#elif defined(Q_OS_ANDROID)
+
+// Implemented in activitymonitor_android.cpp
 
 #endif

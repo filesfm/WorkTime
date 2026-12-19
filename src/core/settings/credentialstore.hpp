@@ -3,7 +3,7 @@
 #include <QLoggingCategory>
 #include <QString>
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include <QDBusObjectPath>
 
 class QDBusInterface;
@@ -15,7 +15,7 @@ Q_DECLARE_LOGGING_CATEGORY(worktimeCredentialStore)
  * \brief Stores the server account password in the OS credential store
  * instead of in Settings' plaintext QSettings backing file - Secret
  * Service (GNOME Keyring/KWallet) on Linux, Keychain Services on macOS,
- * Credential Manager on Windows.
+ * Credential Manager on Windows, an Android Keystore-encrypted entry on Android.
  *
  * There is exactly one entry, since Settings only ever holds one configured
  * account at a time; it is independent of username() so renaming the
@@ -62,7 +62,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     //! \brief Interface to the Secret Service object at s_secretServicePath, on s_secretServiceName.
     static QDBusInterface serviceInterface();
     //! \brief Blocks until the prompt at promptPath completes; a no-op for the well-known "/" (no prompt needed).

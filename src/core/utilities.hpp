@@ -99,7 +99,7 @@ public:
     static bool isAutostartEnabled();
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     //! \brief Whether the GNOME focused-window D-Bus extension is installed.
     static bool isGNOMEFocusedWindowDBusInstalled();
 
@@ -120,13 +120,33 @@ public:
      */
     static void showNotification(const QString &title, const QString &message);
 
+#if defined(Q_OS_ANDROID)
+    /*!
+     * \brief Starts (or stops) the foreground service that keeps the process,
+     * and with it tracking, running while WorkTime is in the background.
+     */
+    static void setKeepAlive(bool keepAlive);
+
+    //! \brief Asks for the notification permission (Android 13+), if not granted yet.
+    static void requestNotificationPermission();
+
+    /*!
+     * \brief Whether the user granted "Usage access", which
+     * focusedWindowTitle() needs to name the foreground app.
+     */
+    static bool hasUsageAccess();
+
+    //! \brief Opens the system settings screen where "Usage access" is granted.
+    static void openUsageAccessSettings();
+#endif
+
 #if !defined(BUILD_WITHOUT_AUTOSTART)
 #    if defined(BUILD_TESTING)
 protected:
 #    else
 private:
 #    endif
-#    if defined(Q_OS_LINUX)
+#    if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     //! \brief D-Bus service autostart() sends the Background portal request to.
     static QString s_autostartPortalService;
     //! \brief Directory isAutostartEnabled() looks for the autostart desktop entry in.
@@ -145,7 +165,7 @@ private:
 #    endif
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    if defined(BUILD_TESTING)
 protected:
 #    else
@@ -166,7 +186,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     //! \brief D-Bus destination isClockSyncEnabled() talks to on the system bus; overridable in tests.
     static QString s_clockSyncService;
 #elif defined(Q_OS_WINDOWS)

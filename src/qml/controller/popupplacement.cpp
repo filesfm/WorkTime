@@ -2,7 +2,7 @@
 
 #include <QGuiApplication>
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include "core/kwinscript.hpp"
 #    include "core/utilities.hpp"
 
@@ -120,7 +120,7 @@ PopupPlacement::PopupPlacement(QObject *parent)
 
 void PopupPlacement::start()
 {
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (!isWayland())
         return;
 
@@ -142,7 +142,7 @@ void PopupPlacement::start()
 
 void PopupPlacement::stop()
 {
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (!m_kwinActive)
         return;
 
@@ -153,7 +153,7 @@ void PopupPlacement::stop()
 
 void PopupPlacement::requestPlacement() const
 {
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (!m_gnomeActive)
         return;
 

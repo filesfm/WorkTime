@@ -4,9 +4,6 @@
 #include "core/settings/settings.hpp"
 #include "core/utilities.hpp"
 
-#include <QDBusConnection>
-#include <QDBusMessage>
-#include <QDBusReply>
 #include <QDateTime>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -17,6 +14,7 @@
 #include <exception>
 
 Q_LOGGING_CATEGORY(worktimeSendingService, "worktime.sending.service")
+Q_LOGGING_CATEGORY(worktimeDryRun, "worktime.dryrun")
 
 namespace {
 constexpr int kNormalIntervalMs = 60000;
@@ -64,8 +62,10 @@ void SendingService::start()
     qCInfo(worktimeSendingService) << "starting sending service";
     m_timer.setInterval(kNormalIntervalMs);
     m_timer.start();
+#if !defined(WORKTIME_DRY_RUN)
     if (!m_notSentSender.isRunning())
         m_notSentSender.start();
+#endif
     sendNow();
 }
 
@@ -119,7 +119,17 @@ void SendingService::sendNow()
     const QString title = Utilities::focusedWindowTitle();
     const qint64 utcTimestamp = QDateTime::currentSecsSinceEpoch();
     const qint64 shootTime = utcTimestamp + QDateTime::currentDateTime().offsetFromUtc();
+#if defined(WORKTIME_DRY_RUN)
+    // Dry-run build: nothing leaves the device. Log the fields the request
+    // would carry (never the password) and report success to the UI.
+    qCInfo(worktimeDryRun).nospace() << "NOT SENT (dry run): user=" << Settings::instance()->username()
+                                     << " app_name=" << title << " utc_timestamp=" << utcTimestamp << " ("
+                                     << QDateTime::fromSecsSinceEpoch(utcTimestamp).toString(Qt::ISODate)
+                                     << ") shoot_time=" << shootTime;
+    emit sendSucceeded();
+#else
     postSample(title, utcTimestamp, shootTime);
+#endif
 }
 
 void SendingService::handleReplyFinished(QNetworkReply *reply)

@@ -4,7 +4,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include <QDBusArgument>
 #    include <QDBusConnection>
 #    include <QDBusInterface>
@@ -19,6 +19,9 @@
 #    include <windows.h>
 
 #    include <wincred.h>
+#elif defined(Q_OS_ANDROID)
+#    include <QCoreApplication>
+#    include <QJniObject>
 #endif
 
 Q_LOGGING_CATEGORY(worktimeCredentialStore, "worktime.credential.store")
@@ -29,7 +32,7 @@ constexpr auto kApplicationId = "io.github.filesfm.worktime";
 
 Q_GLOBAL_STATIC(QMutex, credentialStoreMutex)
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 namespace {
 
@@ -411,6 +414,59 @@ bool CredentialStore::deletePassword()
         return false;
     }
     return true;
+}
+
+#elif defined(Q_OS_ANDROID)
+
+// The password is encrypted with an AES key that lives in the Android
+// Keystore (never exported from it) and the ciphertext is kept in the app's
+// private SharedPreferences - see WorkTimeAndroid.java.
+
+namespace {
+
+constexpr auto kAndroidHelperClass = "io/github/filesfm/worktime/WorkTimeAndroid";
+
+QJniObject androidContext()
+{
+    return QJniObject(QNativeInterface::QAndroidApplication::context());
+}
+
+} // namespace
+
+QString CredentialStore::readPassword()
+{
+    const QMutexLocker locker(credentialStoreMutex());
+
+    const QJniObject password = QJniObject::callStaticObjectMethod(kAndroidHelperClass,
+                                                                   "readPassword",
+                                                                   "(Landroid/content/Context;)Ljava/lang/String;",
+                                                                   androidContext().object());
+    return password.isValid() ? password.toString() : QString();
+}
+
+bool CredentialStore::writePassword(const QString &password)
+{
+    const QMutexLocker locker(credentialStoreMutex());
+
+    const QJniObject javaPassword = QJniObject::fromString(password);
+    const bool written = QJniObject::callStaticMethod<jboolean>(kAndroidHelperClass,
+                                                                "writePassword",
+                                                                "(Landroid/content/Context;Ljava/lang/String;)Z",
+                                                                androidContext().object(),
+                                                                javaPassword.object<jstring>());
+    if (!written)
+        qCWarning(worktimeCredentialStore) << "failed to store the password in the Android Keystore";
+    return written;
+}
+
+bool CredentialStore::deletePassword()
+{
+    const QMutexLocker locker(credentialStoreMutex());
+
+    return QJniObject::callStaticMethod<jboolean>(kAndroidHelperClass,
+                                                  "deletePassword",
+                                                  "(Landroid/content/Context;)Z",
+                                                  androidContext().object());
 }
 
 #else

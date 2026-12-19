@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_channel_name">Tracking status</string>
+    <string name="alerts_channel_name">Alerts</string>
+    <string name="tracking_notification_title">WorkTime is tracking</string>
+    <string name="tracking_notification_text">Tap to open WorkTime</string>
+</resources>

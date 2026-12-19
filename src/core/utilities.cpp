@@ -9,7 +9,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include <QDBusArgument>
 #    include <QDBusConnection>
 #    include <QDBusMessage>
@@ -50,7 +50,7 @@ QString Utilities::truncateUtf8Safe(const QString &value, qsizetype maxCodePoint
     return QString::fromUcs4(reinterpret_cast<const char32_t *>(codePoints.constData()), maxCodePoints);
 }
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 QString Utilities::s_gnomeShellService = QStringLiteral("org.gnome.Shell");
 QString Utilities::s_cinnamonService = QStringLiteral("org.Cinnamon");
@@ -127,7 +127,7 @@ QString Utilities::focusedWindowTitle()
 
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 QString Utilities::s_clockSyncService = QStringLiteral("org.freedesktop.timedate1");
 
@@ -192,7 +192,7 @@ bool Utilities::isClockSyncEnabled()
 
 #if !defined(BUILD_WITHOUT_AUTOSTART)
 
-#    if defined(Q_OS_LINUX)
+#    if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 QString Utilities::s_autostartPortalService = QStringLiteral("org.freedesktop.portal.Desktop");
 
@@ -291,7 +291,7 @@ bool Utilities::isAutostartEnabled()
 
 #endif // !defined(BUILD_WITHOUT_AUTOSTART)
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 QString Utilities::s_gnomeExtensionsService = QStringLiteral("org.gnome.Shell.Extensions");
 QString Utilities::s_notificationsService = QStringLiteral("org.freedesktop.Notifications");
@@ -377,7 +377,7 @@ void Utilities::enableGNOMEFocusedWindowDBus()
 
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 void Utilities::showNotification(const QString &title, const QString &message)
 {

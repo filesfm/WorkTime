@@ -7,8 +7,9 @@
 #include <memory>
 
 class QSocketNotifier;
+class QTimer;
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 struct udev;
 struct udev_monitor;
 class QDBusInterface;
@@ -58,7 +59,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // GNOME/Mutter session: no /dev/input access needed, so no "input" group
     // membership is required. Preferred whenever available.
     bool startGnomeIdleMonitor();
@@ -99,11 +100,16 @@ private:
 #elif defined(Q_OS_MACOS)
     void *m_eventTap = nullptr;
     void *m_runLoopSource = nullptr;
+#elif defined(Q_OS_ANDROID)
+    // Android lets no app observe other apps' input, so activity is
+    // approximated as "screen on and unlocked", polled by this timer
+    // (parented to the monitor). See activitymonitor_android.cpp.
+    QTimer *m_pollTimer = nullptr;
 #endif
 
     bool m_running = false;
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    if defined(BUILD_TESTING)
 protected slots:
 #    else

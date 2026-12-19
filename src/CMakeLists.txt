@@ -62,10 +62,6 @@ qt_add_qml_module(worktime
         core/utilities.hpp
         core/oneinstanceguarantor.cpp
         core/oneinstanceguarantor.hpp
-        core/kdefocusedwindowtitle.cpp
-        core/kdefocusedwindowtitle.hpp
-        core/kwinscript.cpp
-        core/kwinscript.hpp
         core/storage/sqliteconnection.hpp
         core/storage/sqliteconnection.cpp
         core/logging/betterstacklogentrybuilder.cpp
@@ -83,6 +79,16 @@ qt_add_qml_module(worktime
         ${CMAKE_SOURCE_DIR}/resource/gnome/worktime-placement/extension.js
 )
 
+if(NOT ANDROID)
+    # KDE/KWin integration talks to the desktop over D-Bus, which Android lacks.
+    target_sources(worktime PRIVATE
+        core/kdefocusedwindowtitle.cpp
+        core/kdefocusedwindowtitle.hpp
+        core/kwinscript.cpp
+        core/kwinscript.hpp
+    )
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(X11 REQUIRED)
     find_package(PkgConfig REQUIRED)
@@ -92,6 +98,47 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     endif()
 elseif(WIN32)
     target_sources(worktime PRIVATE ${CMAKE_SOURCE_DIR}/resource/windows/icon.rc)
+elseif(ANDROID)
+    target_sources(worktime PRIVATE
+        core/utilities_android.cpp
+        core/activity/activitymonitor_android.cpp
+        qml/controller/androidintegration.cpp
+        qml/controller/androidintegration.hpp
+    )
+
+    # Java side of the port (foreground service, notifications, Keystore-backed
+    # password storage, foreground-app lookup) plus the AndroidManifest.xml.
+    set(WORKTIME_ANDROID_PACKAGE_DIR ${CMAKE_SOURCE_DIR}/resource/android)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        ${WORKTIME_ANDROID_PACKAGE_DIR}/AndroidManifest.xml)
+
+    # e.g. 0.6.9 -> 609; must grow with every release published to a device.
+    math(EXPR WORKTIME_ANDROID_VERSION_CODE
+        "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
+
+    set_target_properties(worktime PROPERTIES
+        QT_ANDROID_PACKAGE_SOURCE_DIR ${WORKTIME_ANDROID_PACKAGE_DIR}
+        QT_ANDROID_PACKAGE_NAME io.github.filesfm.worktime
+        QT_ANDROID_APP_NAME WorkTime
+        QT_ANDROID_APP_ICON "@mipmap/ic_launcher"
+        QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
+        QT_ANDROID_VERSION_CODE ${WORKTIME_ANDROID_VERSION_CODE}
+        QT_ANDROID_MIN_SDK_VERSION 28
+        QT_ANDROID_TARGET_SDK_VERSION 36
+    )
+
+    # Qt for Android doesn't bundle OpenSSL, which QNetworkAccessManager needs
+    # for the https:// server and log endpoints. KDAB's prebuilt libraries are
+    # the ones the Qt documentation points to.
+    include(FetchContent)
+    FetchContent_Declare(android_openssl
+        GIT_REPOSITORY https://github.com/KDAB/android_openssl.git
+        # Pinned for reproducible builds; bump deliberately.
+        GIT_TAG b71f1470962019bd89534a2919f5925f93bc5779
+    )
+    FetchContent_MakeAvailable(android_openssl)
+    include(${android_openssl_SOURCE_DIR}/android_openssl.cmake)
+    add_android_openssl_libraries(worktime)
 elseif(APPLE)
     target_sources(worktime PRIVATE core/utilities_mac.mm core/activity/activitymonitor_mac.mm
         qml/controller/traymenuopener.hpp qml/controller/traymenuopener_mac.mm)
@@ -133,6 +180,10 @@ if(BUILD_WITHOUT_KF6IDLETIME)
     target_compile_definitions(worktime PRIVATE BUILD_WITHOUT_KF6IDLETIME)
 endif()
 
+if(WORKTIME_DRY_RUN)
+    target_compile_definitions(worktime PRIVATE WORKTIME_DRY_RUN)
+endif()
+
 target_include_directories(worktime
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
@@ -147,9 +198,12 @@ target_link_libraries(worktime
         Qt6::Quick
         Qt6::QuickControls2
         Qt6::Widgets
-        Qt6::DBus
         Qt6::Sql
 )
+
+if(NOT ANDROID)
+    target_link_libraries(worktime PRIVATE Qt6::DBus)
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(worktime
@@ -182,6 +236,8 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS worktime
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    # On Android the app is a shared library loaded by the Java activity.
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     BUNDLE DESTINATION .
 )
 

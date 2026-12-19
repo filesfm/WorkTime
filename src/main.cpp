@@ -17,7 +17,7 @@
 #include "qml/controller/popupplacement.hpp"
 #include "qml/controller/screengeometry.hpp"
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #    include "core/kdefocusedwindowtitle.hpp"
 #endif
 
@@ -25,11 +25,22 @@
 #    include "qml/controller/traymenuopener.hpp"
 #endif
 
+#if defined(Q_OS_ANDROID)
+#    include "qml/controller/androidintegration.hpp"
+#endif
+
 Q_LOGGING_CATEGORY(worktimeMain, "worktime.main")
 
 int main(int argc, char *argv[])
 {
+#if defined(WORKTIME_DRY_RUN)
+    // Dry-run builds exist to watch what the app does, so its info and
+    // warning messages are shown too (on Android: `adb logcat`).
+    QLoggingCategory::setFilterRules(
+        QStringLiteral("worktime.*=false\nworktime.*.critical=true\nworktime.*.warning=true\nworktime.*.info=true"));
+#else
     QLoggingCategory::setFilterRules(QStringLiteral("worktime.*=false\nworktime.*.critical=true"));
+#endif
 
     // QApplication is constructed here, before OneInstanceGuarantor and the
     // GNOME D-Bus setup below, specifically so BetterStackLogger::install()
@@ -37,6 +48,9 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     BetterStackLogger::install();
 
+#if !defined(Q_OS_ANDROID)
+    // Android itself never runs a second process of the same app, and a lock
+    // file left behind by a killed process could block every later launch.
     std::unique_ptr<OneInstanceGuarantor> instanceGuard;
     try {
         instanceGuard = std::make_unique<OneInstanceGuarantor>();
@@ -44,8 +58,9 @@ int main(int argc, char *argv[])
         std::cerr << e.what() << '\n';
         return 1;
     }
+#endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("gnome", Qt::CaseInsensitive)) {
         if (Utilities::isGNOMEFocusedWindowDBusInstalled()) {
             if (!Utilities::isGNOMEFocusedWindowDBusEnabled()) {
@@ -67,7 +82,7 @@ int main(int argc, char *argv[])
         Utilities::autostart(autostartWanted);
 #endif
 
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("kde", Qt::CaseInsensitive)) {
         KDEFocusedWindowTitle::instance()->start();
         QObject::connect(&app, &QCoreApplication::aboutToQuit, [] { KDEFocusedWindowTitle::instance()->stop(); });
@@ -83,6 +98,11 @@ int main(int argc, char *argv[])
     TrayMenuOpener trayMenuOpener;
     engine.rootContext()->setContextProperty("trayMenuOpener", &trayMenuOpener);
 #endif
+#if defined(Q_OS_ANDROID)
+    Utilities::requestNotificationPermission();
+    AndroidIntegration androidIntegration;
+    engine.rootContext()->setContextProperty("androidIntegration", &androidIntegration);
+#endif
     ScreenGeometry screenGeometry;
     engine.rootContext()->setContextProperty("screenGeometry", &screenGeometry);
     PopupPlacement popupPlacement;
@@ -95,6 +115,9 @@ int main(int argc, char *argv[])
     engine.setInitialProperties({
         {"trayAvailable", trayAvailable},
         {"appVersion", QString::fromUtf8(WORKTIME_APP_VERSION)},
+#if defined(WORKTIME_DRY_RUN)
+        {"dryRun", true},
+#endif
 #if defined(BUILD_WITHOUT_AUTOSTART)
         {"autoStartupAvailable", false},
 #else

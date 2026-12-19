@@ -59,7 +59,7 @@ protected:
 #else
 private:
 #endif
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     //! \brief Whether the session is running on Wayland (real check, bypassable in tests).
     static bool isWayland();
     //! \brief Whether XDG_CURRENT_DESKTOP contains \a name.
